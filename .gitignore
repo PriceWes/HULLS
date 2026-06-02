@@ -1,0 +1,78 @@
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+.virtualenv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Output Files (SIMULATION RESULTS)
+outputs/
+*.graphml
+*.csv
+*.db
+*.sqlite
+*.sqlite3
+results_*.csv
+run_*.csv
+
+# Cache Directory
+cache/
+*.cache
+
+# Logs
+*.log
+logs/
+debug.log
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+config_local.py
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Flask
+flask_session/
+instance/
+.watchdog
+
+# OS
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Backup Files
+*.bak
+*.backup
+*.old
+
+# Test Coverage
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.pytest_cache/
+
+# Distribution
+dist/
+build/
+*.egg-info/
+*.egg

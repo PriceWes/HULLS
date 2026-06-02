@@ -1,0 +1,10 @@
+flask>=3.0.0
+flask-cors>=4.0.0
+simpy>=4.0.0
+networkx>=3.0
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+osmnx>=2.0
+
+

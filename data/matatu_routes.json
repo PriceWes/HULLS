@@ -1,0 +1,94 @@
+{
+  "routes": [
+    {
+      "route_id": "THK-R1",
+      "corridor": "Thika Road",
+      "direction": "inbound",
+      "stops": ["THK-001","THK-002","THK-003","THK-004","THK-005","THK-006","THK-007","THK-008","THK-009","THK-010"],
+      "avg_headway_min": 8,
+      "fare_kes": 50,
+      "avg_segment_time_min": 8
+    },
+    {
+      "route_id": "THK-R2",
+      "corridor": "Thika Road",
+      "direction": "outbound",
+      "stops": ["THK-010","THK-009","THK-008","THK-007","THK-006","THK-005","THK-004","THK-003","THK-002","THK-001"],
+      "avg_headway_min": 8,
+      "fare_kes": 50,
+      "avg_segment_time_min": 8
+    },
+    {
+      "route_id": "MOM-R1",
+      "corridor": "Mombasa Road",
+      "direction": "inbound",
+      "stops": ["MOM-001","MOM-002","MOM-003","MOM-004","MOM-005","MOM-006","MOM-007","MOM-008","MOM-009","MOM-010"],
+      "avg_headway_min": 7,
+      "fare_kes": 55,
+      "avg_segment_time_min": 9
+    },
+    {
+      "route_id": "MOM-R2",
+      "corridor": "Mombasa Road",
+      "direction": "outbound",
+      "stops": ["MOM-010","MOM-009","MOM-008","MOM-007","MOM-006","MOM-005","MOM-004","MOM-003","MOM-002","MOM-001"],
+      "avg_headway_min": 7,
+      "fare_kes": 55,
+      "avg_segment_time_min": 9
+    },
+    {
+      "route_id": "NGO-R1",
+      "corridor": "Ngong Road",
+      "direction": "inbound",
+      "stops": ["NGO-001","NGO-002","NGO-003","NGO-004","NGO-005","NGO-006","NGO-007","NGO-008","NGO-009","NGO-010"],
+      "avg_headway_min": 10,
+      "fare_kes": 60,
+      "avg_segment_time_min": 10
+    },
+    {
+      "route_id": "NGO-R2",
+      "corridor": "Ngong Road",
+      "direction": "outbound",
+      "stops": ["NGO-010","NGO-009","NGO-008","NGO-007","NGO-006","NGO-005","NGO-004","NGO-003","NGO-002","NGO-001"],
+      "avg_headway_min": 10,
+      "fare_kes": 60,
+      "avg_segment_time_min": 10
+    },
+    {
+      "route_id": "WAI-R1",
+      "corridor": "Waiyaki Way",
+      "direction": "inbound",
+      "stops": ["WAI-001","WAI-002","WAI-003","WAI-004","WAI-005","WAI-006","WAI-007","WAI-008","WAI-009","WAI-010"],
+      "avg_headway_min": 9,
+      "fare_kes": 55,
+      "avg_segment_time_min": 9
+    },
+    {
+      "route_id": "WAI-R2",
+      "corridor": "Waiyaki Way",
+      "direction": "outbound",
+      "stops": ["WAI-010","WAI-009","WAI-008","WAI-007","WAI-006","WAI-005","WAI-004","WAI-003","WAI-002","WAI-001"],
+      "avg_headway_min": 9,
+      "fare_kes": 55,
+      "avg_segment_time_min": 9
+    },
+    {
+      "route_id": "JOG-R1",
+      "corridor": "Jogoo Road",
+      "direction": "inbound",
+      "stops": ["JOG-001","JOG-002","JOG-003","JOG-004","JOG-005","JOG-006","JOG-007","JOG-008","JOG-009","JOG-010"],
+      "avg_headway_min": 6,
+      "fare_kes": 40,
+      "avg_segment_time_min": 7
+    },
+    {
+      "route_id": "JOG-R2",
+      "corridor": "Jogoo Road",
+      "direction": "outbound",
+      "stops": ["JOG-010","JOG-009","JOG-008","JOG-007","JOG-006","JOG-005","JOG-004","JOG-003","JOG-002","JOG-001"],
+      "avg_headway_min": 6,
+      "fare_kes": 40,
+      "avg_segment_time_min": 7
+    }
+  ]
+}

@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HULSS — Hybrid Urban Logistics Simulation System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080c12;--bg2:#0d1119;--bg3:#111720;--surface:#161e2e;--surface2:#1c2538;
+  --border:#1e2d44;--border2:#263650;
+  --g1:#00c896;--g1d:rgba(0,200,150,.11);--g1b:rgba(0,200,150,.22);
+  --g2:#3d9bff;--g2d:rgba(61,155,255,.11);
+  --g3:#ffb347;--g3d:rgba(255,179,71,.11);
+  --g4:#ff5f7e;--g4d:rgba(255,95,126,.11);
+  --tx:#ccd8eb;--tx2:#637b99;--tx3:#2e4260;
+  --font:'DM Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px;overflow:hidden}
+
+.app{display:grid;grid-template-rows:46px 1fr;height:100vh}
+
+.topnav{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;z-index:100;
+}
+.logo-zone{
+  display:flex;align-items:center;gap:10px;padding:0 18px;
+  border-right:1px solid var(--border);height:100%;min-width:200px;
+}
+.logo-mark{
+  width:26px;height:26px;background:var(--g1);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:12px;font-weight:600;color:#000;
+  flex-shrink:0;
+}
+.logo-text{font-size:13px;font-weight:600;letter-spacing:.02em}
+.logo-sub{font-size:9px;color:var(--tx3);letter-spacing:.06em;margin-top:1px;font-family:var(--mono)}
+.nav-tabs{display:flex;height:100%}
+.ntab{
+  display:flex;align-items:center;gap:7px;padding:0 16px;
+  font-size:12px;font-weight:500;color:var(--tx2);
+  cursor:pointer;border:none;background:none;
+  border-bottom:2px solid transparent;transition:all .15s;
+  font-family:var(--font);letter-spacing:.01em;
+}
+.ntab:hover{color:var(--tx);background:rgba(255,255,255,.02)}
+.ntab.active{color:var(--g1);border-bottom-color:var(--g1)}
+.ntab .pip{width:5px;height:5px;border-radius:50%}
+.nav-end{margin-left:auto;padding:0 14px;display:flex;align-items:center;gap:6px}
+.chip{
+  font-size:9px;font-weight:600;font-family:var(--mono);
+  padding:3px 8px;border-radius:12px;letter-spacing:.05em;
+  background:var(--g1d);color:var(--g1);border:1px solid rgba(0,200,150,.2);
+}
+.chip.b{background:var(--g2d);color:var(--g2);border-color:rgba(61,155,255,.2)}
+
+
+.page{display:none;height:100%;overflow:hidden}
+.page.on{display:flex}
+
+
+/*SIMULATION TAB*/
+.sim-wrap{display:grid;grid-template-columns:278px 1fr;width:100%;height:100%}
+.sidebar{
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.sb-sec{padding:13px 14px;border-bottom:1px solid var(--border)}
+.sb-lbl{
+  font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--tx3);margin-bottom:9px;font-family:var(--mono);
+}
+
+/* Scenario cards */
+.sc-list{display:flex;flex-direction:column;gap:5px}
+.sc-card{
+  border:1px solid var(--border);border-radius:7px;padding:9px 11px;
+  cursor:pointer;transition:all .13s;background:var(--bg3);
+}
+.sc-card:hover{border-color:var(--border2);background:var(--surface)}
+.sc-card.on{border-color:var(--g1);background:var(--g1d)}
+.sc-top{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.sc-id{
+  font-size:9px;font-weight:700;font-family:var(--mono);
+  padding:2px 6px;border-radius:4px;letter-spacing:.04em;
+}
+.sc-nm{font-size:12px;font-weight:600}
+.sc-ds{font-size:10px;color:var(--tx2);line-height:1.5}
+.sc-tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.tg{
+  font-size:9px;padding:2px 6px;border-radius:20px;font-weight:500;
+  background:var(--surface);color:var(--tx2);border:1px solid var(--border);
+}
+.tg.courier{background:rgba(61,155,255,.1);color:var(--g2);border-color:rgba(61,155,255,.2)}
+.tg.hybrid {background:rgba(0,200,150,.1);color:var(--g1);border-color:rgba(0,200,150,.2)}
+.tg.disrupted{background:rgba(255,95,126,.1);color:var(--g4);border-color:rgba(255,95,126,.2)}
+.tg.calm{background:rgba(0,200,150,.07);color:#4ec99e;border-color:rgba(0,200,150,.15)}
+
+/* Sliders */
+.pg{display:flex;flex-direction:column;gap:9px}
+.pr{display:flex;flex-direction:column;gap:4px}
+.pl{display:flex;justify-content:space-between;font-size:11px;color:var(--tx2)}
+.pv{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--g1)}
+input[type=range]{
+  width:100%;height:3px;appearance:none;
+  background:var(--border2);border-radius:2px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  appearance:none;width:12px;height:12px;border-radius:50%;
+  background:var(--g1);cursor:pointer;transition:box-shadow .15s;
+}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px var(--g1d)}
+
+/* Weight viz */
+.wviz{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.wchip{
+  background:var(--bg3);border:1px solid var(--border);border-radius:6px;
+  padding:6px 8px;
+}
+.wclbl{font-size:9px;color:var(--tx3);font-family:var(--mono)}
+.wcval{font-size:14px;font-weight:600;font-family:var(--mono);color:var(--g1);line-height:1.2}
+.wcbar{height:2px;background:var(--border2);border-radius:1px;margin-top:4px;overflow:hidden}
+.wcfill{height:100%;background:var(--g1);border-radius:1px;transition:width .3s}
+.wwarn{font-size:10px;color:var(--g3);margin-top:5px;display:none}
+
+/* Run btn */
+.sb-foot{padding:12px 14px;margin-top:auto;border-top:1px solid var(--border)}
+.run-btn{
+  width:100%;padding:10px 0;border:none;border-radius:7px;
+  background:var(--g1);color:#000;
+  font-size:13px;font-weight:700;font-family:var(--font);
+  cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  letter-spacing:.02em;
+}
+.run-btn:hover{background:#00e0a8;box-shadow:0 0 18px rgba(0,200,150,.28)}
+.run-btn:disabled{background:var(--surface2);color:var(--tx3);cursor:not-allowed;box-shadow:none}
+.spin{
+  width:13px;height:13px;border:2px solid rgba(0,0,0,.25);
+  border-top-color:#000;border-radius:50%;
+  animation:sp .65s linear infinite;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pbar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:7px}
+.pfill{height:100%;background:var(--g1);width:0%;transition:width .08s linear}
+
+/* ── Main panel ── */
+.mpanel{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.mpanel::-webkit-scrollbar{width:4px}
+.mpanel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* Empty */
+.empty{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;text-align:center;padding:60px 20px;
+}
+.empty-em{font-size:44px;opacity:.13;filter:grayscale(1)}
+.empty-t{font-size:15px;font-weight:600}
+.empty-s{font-size:12px;color:var(--tx3);max-width:260px;line-height:1.6}
+
+/* Results */
+.rh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.rt{font-size:15px;font-weight:600}
+.rpill{font-size:10px;padding:4px 11px;border-radius:20px;font-weight:600;font-family:var(--mono)}
+.rmeta{font-size:10px;color:var(--tx3);font-family:var(--mono)}
+
+/* Metric grid */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.mc{
+  background:var(--surface);border:1px solid var(--border);border-radius:9px;
+  padding:13px;display:flex;flex-direction:column;gap:3px;transition:border-color .2s;
+}
+.mc:hover{border-color:var(--border2)}
+.ml{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;font-weight:500}
+.mv{font-size:21px;font-weight:600;font-family:var(--mono);line-height:1.2}
+.ms{font-size:9px;color:var(--tx3)}
+
+/* Chart grid */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cc{
+  background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:14px;
+}
+.ct{font-size:11px;font-weight:600;margin-bottom:11px;color:var(--tx2)}
+
+/* Timeline */
+.tl{position:relative;height:48px;background:var(--bg3);border-radius:7px;overflow:hidden;margin-top:3px}
+.tls{
+  position:absolute;top:5px;height:38px;border-radius:5px;
+  display:flex;align-items:center;padding:0 9px;
+  font-size:9px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;
+  font-family:var(--mono);
+}
+.tlt{position:absolute;bottom:1px;font-size:8px;color:var(--tx3);font-family:var(--mono)}
+
+/* Bar chart */
+.bchart{display:flex;flex-direction:column;gap:7px}
+.br{display:flex;align-items:center;gap:7px}
+.blbl{font-size:9px;color:var(--tx2);width:72px;flex-shrink:0;font-family:var(--mono)}
+.btrk{flex:1;height:15px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.bfill{
+  height:100%;border-radius:3px;
+  display:flex;align-items:center;padding-left:7px;
+  font-size:8px;font-weight:700;color:#000;
+  transition:width .65s cubic-bezier(.34,1.56,.64,1);
+}
+.bend{font-size:9px;font-weight:600;width:42px;text-align:right;font-family:var(--mono)}
+
+/* Comparison table */
+.ctbl{width:100%;border-collapse:collapse;font-size:10px}
+.ctbl th{
+  text-align:left;padding:6px 9px;
+  background:var(--bg3);color:var(--tx3);
+  font-weight:600;font-size:9px;text-transform:uppercase;letter-spacing:.07em;
+  border-bottom:1px solid var(--border);
+}
+.ctbl td{padding:6px 9px;border-bottom:1px solid var(--border);font-family:var(--mono);color:var(--tx2)}
+.ctbl tr:last-child td{border:none}
+.ctbl tr.hl td{background:rgba(0,200,150,.05);color:var(--tx)}
+.ctbl tr:hover td{background:var(--bg3)}
+
+/* Log */
+.logbox{
+  background:var(--bg3);border:1px solid var(--border);border-radius:9px;
+  padding:12px;max-height:170px;overflow-y:auto;
+}
+.logbox::-webkit-scrollbar{width:3px}
+.logbox::-webkit-scrollbar-thumb{background:var(--border2)}
+.loghdr{font-size:9px;font-weight:600;color:var(--tx3);letter-spacing:.09em;text-transform:uppercase;margin-bottom:7px;font-family:var(--mono)}
+.ll{font-size:10px;font-family:var(--mono);padding:1px 0;line-height:1.65;color:var(--tx3)}
+.ll.i{color:var(--g2)}.ll.w{color:var(--g3)}.ll.ok{color:var(--g1)}.ll.e{color:var(--g4)}
+
+
+/* Viewer */
+.cview{overflow-y:auto;background:var(--bg);position:relative}
+.cview::-webkit-scrollbar{width:5px;height:5px}
+.cview::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.ctbar{
+  position:sticky;top:0;z-index:10;
+  background:rgba(8,12,18,.96);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;padding:8px 18px;
+}
+.cfp{font-family:var(--mono);font-size:10px;color:var(--tx2)}
+.cfp span{color:var(--g1)}
+.cpbtn{
+  margin-left:auto;font-size:9px;font-weight:600;
+  padding:3px 11px;border-radius:5px;
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--tx2);cursor:pointer;font-family:var(--font);transition:all .15s;
+}
+.cpbtn:hover{background:var(--surface);color:var(--tx);border-color:var(--g1)}
+.cpbtn.ok{color:var(--g1);border-color:rgba(0,200,150,.3)}
+.clines{padding:14px 0}
+.cline{
+  display:flex;min-height:18px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.6;
+  transition:background .08s;
+}
+.cline:hover{background:rgba(255,255,255,.022)}
+.lnum{
+  width:46px;text-align:right;padding:0 13px 0 0;
+  color:var(--tx3);user-select:none;flex-shrink:0;font-size:10px;
+}
+.ltxt{padding-right:18px;white-space:pre;flex:1}
+
+/* Syntax */
+.tk{color:#c792ea}.tf{color:#82aaff}.ts{color:#c3e88d}
+.tn{color:#f78c6c}.tc{color:#546e7a;font-style:italic}
+.tC{color:#ffcb6b}.td{color:#89ddf3}.tself{color:#f78c6c}
+
+/* Scoring */
+.sbox{
+  background:var(--bg3);border:1px solid var(--g1);border-radius:10px;
+  padding:18px;margin-bottom:18px;
+}
+.sbox-t{font-size:10px;font-weight:700;color:var(--g1);margin-bottom:8px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.sfml{
+  font-family:var(--mono);font-size:13px;font-weight:600;color:var(--tx);
+  background:var(--surface);padding:11px 14px;border-radius:7px;
+  border-left:3px solid var(--g1);margin-bottom:12px;
+}
+.swts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.swt{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:7px;padding:9px;text-align:center;
+}
+.wtsym{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--g1)}
+.wtdesc{font-size:9px;color:var(--tx3);margin-top:2px}
+.wtval{font-family:var(--mono);font-size:10px;color:var(--tx2);margin-top:2px}
+
+
+/* Scenario table */
+.stbl{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:18px}
+.stbl th{
+  text-align:left;padding:7px 10px;background:var(--surface2);color:var(--tx3);
+  font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+  border-bottom:1px solid var(--border);
+}
+.stbl td{padding:7px 10px;border-bottom:1px solid var(--border);color:var(--tx2)}
+.stbl tr:last-child td{border:none}
+.stbl td:first-child{font-family:var(--mono);font-weight:700;color:var(--g1)}
+.stbl tr:hover td{background:var(--surface)}
+
+/* History Tab */
+.hist-wrap{display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden}
+.hist-topbar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 18px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.hist-title{font-size:14px;font-weight:700}
+.hist-actions{display:flex;gap:6px;margin-left:auto}
+.hbtn{
+  font-size:11px;font-weight:600;padding:5px 12px;border-radius:6px;cursor:pointer;
+  background:var(--surface2);border:1px solid var(--border2);color:var(--tx2);
+  font-family:var(--font);transition:all .13s;
+}
+.hbtn:hover{background:var(--surface);color:var(--tx);border-color:var(--g1)}
+.hbtn.active{background:var(--g1d);color:var(--g1);border-color:rgba(0,200,150,.35)}
+.hbtn.danger{border-color:rgba(255,95,126,.3);color:var(--g4)}
+.hbtn.danger:hover{background:var(--g4d)}
+.hist-body{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.hist-body::-webkit-scrollbar{width:4px}
+.hist-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.hist-empty{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:10px;text-align:center;padding:60px 20px;
+}
+.hist-empty-em{font-size:42px;opacity:.13;filter:grayscale(1)}
+.hist-empty-t{font-size:15px;font-weight:600}
+.hist-empty-s{font-size:12px;color:var(--tx3);max-width:260px;line-height:1.6}
+.run-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:9px;
+  overflow:hidden;transition:border-color .15s;
+}
+.run-card:hover{border-color:var(--border2)}
+.run-card.selected{border-color:var(--g1)}
+.run-card-hdr{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  padding:9px 12px;background:var(--bg3);border-bottom:1px solid var(--border);
+}
+.run-sc-pill{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:700;font-family:var(--mono)}
+.run-ts{font-size:9px;color:var(--tx3);font-family:var(--mono)}
+.run-card-actions{margin-left:auto;display:flex;gap:5px}
+.run-act{
+  font-size:9px;font-weight:600;padding:3px 9px;border-radius:5px;cursor:pointer;
+  background:var(--surface2);border:1px solid var(--border2);color:var(--tx2);
+  font-family:var(--font);transition:all .12s;
+}
+.run-act:hover{background:var(--surface);color:var(--tx)}
+.run-metrics{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:0;
+  border-bottom:1px solid var(--border);
+}
+.rm{padding:9px 12px;border-right:1px solid var(--border)}
+.rm:last-child{border-right:none}
+.rm-l{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.rm-v{font-size:13px;font-weight:700;font-family:var(--mono)}
+.run-params{
+  padding:7px 12px;font-size:9px;color:var(--tx3);font-family:var(--mono);
+  display:flex;gap:14px;flex-wrap:wrap;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── Top Nav ── -->
+<nav class="topnav">
+  <div class="logo-zone">
+    <div class="logo-mark">H</div>
+    <div>
+      <div class="logo-text">HULSS</div>
+      <div class="logo-sub">Hybrid Urban Logistics Sim · Nairobi</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="ntab active" onclick="switchTab('sim',this)">
+      <span class="pip" style="background:var(--g1)"></span>Simulation
+    </button>
+    <button class="ntab" onclick="switchTab('hist',this)">
+      <span class="pip" style="background:var(--g2)"></span>History
+    </button>
+  </div>
+</nav>
+
+<!--SIMULATION TAB-->
+<div class="page on" id="tab-sim">
+<div class="sim-wrap">
+
+  <div class="sidebar">
+    <div class="sb-sec">
+      <div class="sb-lbl">Select Scenario</div>
+      <div class="sc-list" id="sc-list">
+      </div>
+    </div>
+
+    <div class="sb-sec">
+      <div class="sb-lbl">Simulation Parameters</div>
+      <div class="pg">
+        <div class="pr">
+          <div class="pl"><span>Arrival Rate (λ)</span><span class="pv" id="lv-lambda">5 orders/hr</span></div>
+          <input type="range" id="sl-lambda" min="1" max="20" value="5" step="1" oninput="lset('lambda',this.value+' orders/hr')">
+        </div>
+        <div class="pr">
+          <div class="pl"><span>Replications</span><span class="pv" id="lv-reps">15</span></div>
+          <input type="range" id="sl-reps" min="3" max="30" value="15" step="1" oninput="lset('reps',this.value)">
+        </div>
+        <div class="pr">
+          <div class="pl"><span>Sim Duration</span><span class="pv" id="lv-dur">480 min</span></div>
+          <input type="range" id="sl-dur" min="60" max="960" value="480" step="60" oninput="lset('dur',this.value+' min')">
+        </div>
+        <div class="pr">
+          <div class="pl"><span>Disruption at t=</span><span class="pv" id="lv-disrupt">120 min</span></div>
+          <input type="range" id="sl-disrupt" min="30" max="300" value="120" step="10" oninput="lset('disrupt',this.value+' min')">
+        </div>
+        <div class="pr">
+          <div class="pl"><span>Edge Removal %</span><span class="pv" id="lv-removal">20%</span></div>
+          <input type="range" id="sl-removal" min="5" max="60" value="20" step="5" oninput="lset('removal',this.value+'%')">
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-sec">
+      <div class="sb-lbl">Routing Weights — S(p) function</div>
+      <div class="pg">
+        <div class="pr">
+          <div class="pl"><span>w₁ Cost</span><span class="pv" id="lv-w1">0.35</span></div>
+          <input type="range" id="sl-w1" min="0" max="1" value="0.35" step="0.05" oninput="updW()">
+        </div>
+        <div class="pr">
+          <div class="pl"><span>w₂ Time</span><span class="pv" id="lv-w2">0.35</span></div>
+          <input type="range" id="sl-w2" min="0" max="1" value="0.35" step="0.05" oninput="updW()">
+        </div>
+        <div class="pr">
+          <div class="pl"><span>w₃ Reliability</span><span class="pv" id="lv-w3">0.20</span></div>
+          <input type="range" id="sl-w3" min="0" max="1" value="0.20" step="0.05" oninput="updW()">
+        </div>
+        <div class="pr">
+          <div class="pl"><span>w₄ Handoff Risk</span><span class="pv" id="lv-w4">0.10</span></div>
+          <input type="range" id="sl-w4" min="0" max="1" value="0.10" step="0.05" oninput="updW()">
+        </div>
+      </div>
+      <div class="wviz" id="wviz"></div>
+      <div class="wwarn" id="wwarn">⚠ Weights sum ≠ 1.0 — results may be skewed</div>
+    </div>
+
+    <div class="sb-foot">
+      <div id="selected-sc" style="margin-bottom:10px;font-size:12px;color:var(--tx2);">Selected: Courier Baseline</div>
+      <button class="run-btn" id="run-btn" onclick="runSimulation()">
+        <span id="rbicon">▶</span> Run Simulation
+      </button>
+      <div class="pbar" id="pbar" style="display:none"><div class="pfill" id="pfill"></div></div>
+    </div>
+
+  </div>
+
+  <div class="mpanel" id="mpanel">
+    <div class="empty" id="estate">
+      <div class="empty-em">🚐</div>
+      <div class="empty-t">No simulation run yet</div>
+      <div class="empty-s">Select a scenario, adjust parameters, and click Run Simulation to begin</div>
+    </div>
+    <div id="rpanel" style="display:none;flex-direction:column;gap:13px"></div>
+  </div>
+
+</div>
+</div>
+
+<!--HISTORY TAB -->
+<div class="page" id="tab-hist">
+<div class="hist-wrap">
+  <div class="hist-topbar">
+    <div class="hist-title">📊 Simulation History</div>
+    <div class="hist-actions">
+      <button class="hbtn" onclick="refreshHistory()">⟳ Refresh</button>
+      <button class="hbtn danger" onclick="clearAllRuns()">🗑 Clear All</button>
+    </div>
+  </div>
+  <div class="hist-body" id="hist-body">
+    <div class="hist-empty" id="hist-empty">
+      <div class="hist-empty-em">📭</div>
+      <div class="hist-empty-t">No runs yet</div>
+      <div class="hist-empty-s">Run simulations from the Simulation tab to see them here</div>
+    </div>
+    <div id="runs-list"></div>
+  </div>
+</div>
+</div>
+
+</div><!-- /.app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+
+//  SCENARIO DATA
+const SC = [
+  {id:'S1',nm:'Courier Baseline',mode:'courier',dis:false,
+   desc:'Courier-only routing, no disruption. Establishes cost and time baseline.',
+   col:'#3d9bff',tags:['courier','calm']},
+  {id:'S2',nm:'Hybrid Calm',mode:'hybrid',dis:false,
+   desc:'All transport modes. Matatu overlay provides cross-corridor connectivity.',
+   col:'#00c896',tags:['hybrid','calm']},
+  {id:'S3',nm:'Courier Disrupted',mode:'courier',dis:true,
+   desc:'Courier-only with 20% edge removal at t=120 min. Tests fragility.',
+   col:'#ffb347',tags:['courier','disrupted']},
+  {id:'S4',nm:'Hybrid Disrupted',mode:'hybrid',dis:true,
+   desc:'Hybrid routing under disruption. Dynamic rerouting via matatu overlay.',
+   col:'#ff5f7e',tags:['hybrid','disrupted']},
+];
+let selSc = SC[0];
+let charts = {};
+let running = false;
+
+//  UI HELPERS
+function lset(id, v) {
+  document.getElementById('lv-' + id).textContent = v;
+}
+
+function updW() {
+  const w1 = +document.getElementById('sl-w1').value;
+  const w2 = +document.getElementById('sl-w2').value;
+  const w3 = +document.getElementById('sl-w3').value;
+  const w4 = +document.getElementById('sl-w4').value;
+  
+  ['w1','w2','w3','w4'].forEach((k,i) => {
+    document.getElementById('lv-' + k).textContent = [w1,w2,w3,w4][i].toFixed(2);
+  });
+  
+  const sum = w1 + w2 + w3 + w4;
+  document.getElementById('wwarn').style.display = Math.abs(sum - 1) > 0.01 ? 'block' : 'none';
+  
+  const lbls = ['w₁ Cost','w₂ Time','w₃ Rely','w₄ Hoff'];
+  const vals = [w1,w2,w3,w4];
+  const cols = ['var(--g1)','var(--g2)','var(--g3)','var(--g4)'];
+  
+  document.getElementById('wviz').innerHTML = vals.map((v,i) => `
+    <div class="wchip">
+      <div class="wclbl">${lbls[i]}</div>
+      <div class="wcval" style="color:${cols[i]}">${v.toFixed(2)}</div>
+      <div class="wcbar"><div class="wcfill" style="width:${v*100}%;background:${cols[i]}"></div></div>
+    </div>
+  `).join('');
+}
+
+function buildScenarioCards() {
+  const wrap = document.getElementById('sc-list');
+  wrap.innerHTML = '';
+  SC.forEach(sc => {
+    const d = document.createElement('div');
+    d.className = 'sc-card' + (sc.id === selSc.id ? ' on' : '');
+    d.id = 'c-' + sc.id;
+    d.onclick = () => {
+      selSc = sc;
+      document.querySelectorAll('.sc-card').forEach(x => x.classList.remove('on'));
+      d.classList.add('on');
+      document.getElementById('selected-sc').innerText = 'Selected: ' + sc.nm;
+    };
+    d.innerHTML = `<div class="sc-top">
+      <span class="sc-id" style="background:${sc.col}22;color:${sc.col}">${sc.id}</span>
+      <span class="sc-nm">${sc.nm}</span></div>
+      <div class="sc-ds">${sc.desc}</div>
+      <div class="sc-tags">${sc.tags.map(t => `<span class="tg ${t}">${t}</span>`).join('')}</div>`;
+    wrap.appendChild(d);
+  });
+}
+
+function getParams() {
+  return {
+    scenario: selSc.id,
+    replications: +document.getElementById('sl-reps').value,
+    lambda: +document.getElementById('sl-lambda').value,
+    duration: +document.getElementById('sl-dur').value,
+    disruption_start: +document.getElementById('sl-disrupt').value,
+    removal_pct: +document.getElementById('sl-removal').value,
+    w1: +document.getElementById('sl-w1').value,
+    w2: +document.getElementById('sl-w2').value,
+    w3: +document.getElementById('sl-w3').value,
+    w4: +document.getElementById('sl-w4').value,
+  };
+}
+
+//  MAIN SIMULATION (BACKEND ONLY)
+function runSimulation() {
+  if (running) return;
+  running = true;
+
+  const btn = document.getElementById('run-btn');
+  const pbar = document.getElementById('pbar');
+  const pf = document.getElementById('pfill');
+  
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div> Running on Python backend…';
+  document.getElementById('estate').style.display = 'none';
+  document.getElementById('rpanel').style.display = 'none';
+  pbar.style.display = 'block';
+  pf.style.width = '0%';
+
+  let pct = 0;
+  const prog = setInterval(() => {
+    pct = Math.min(pct + 1.2, 88);
+    pf.style.width = pct + '%';
+  }, 80);
+
+  const payload = getParams();
+
+  fetch('/run_simulation', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  .then(async res => {
+    if (!res.ok) {
+      const error = await res.json();
+      throw new Error(error.error || error.details?.join(', ') || 'Server error ' + res.status);
+    }
+    return res.json();
+  })
+  .then(data => {
+    clearInterval(prog);
+    pf.style.width = '100%';
+
+    setTimeout(() => {
+      pbar.style.display = 'none';
+      btn.disabled = false;
+      btn.innerHTML = '<span>▶</span> Run Simulation';
+      running = false;
+
+      // Map backend response to expected format
+      const sc = {
+        id: data.scenario_id,
+        nm: data.scenario_name,
+        col: data.scenario_color,
+        mode: data.mode,
+        dis: data.disrupted,
+      };
+
+      const res = {
+        totalOrders: data.totalOrders,
+        meanRate: data.meanRate,
+        meanCost: data.meanCost,
+        meanTime: data.meanTime,
+        sdCost: data.sdCost,
+        sdTime: data.sdTime,
+        rerTotal: data.rerTotal,
+        matTotal: data.matTotal,
+        resScore: data.resScore,
+        reps: data.reps,
+        perRun: data.perRun || [],
+        allDel: data.allDel || [],
+      };
+
+      const p = {
+        lambda: data.params?.lambda || payload.lambda,
+        reps: data.params?.reps || payload.replications,
+        dur: data.params?.dur || payload.duration,
+        dt: data.params?.dt || payload.disruption_start,
+        rf: data.params?.rf || payload.removal_pct / 100,
+      };
+
+      const logs = (data.logs || []).map(l => ({t: l.t, m: l.m}));
+      
+      renderR(sc, res, p, logs);
+      
+      // Refresh history after successful run
+      refreshHistory();
+    }, 250);
+  })
+  .catch(err => {
+    clearInterval(prog);
+    pbar.style.display = 'none';
+    btn.disabled = false;
+    btn.innerHTML = '<span>▶</span> Run Simulation';
+    running = false;
+    document.getElementById('estate').style.display = 'flex';
+
+    const rp = document.getElementById('rpanel');
+    rp.style.display = 'flex';
+    rp.innerHTML = `
+      <div style="background:var(--g4d);border:1px solid var(--g4);border-radius:9px;padding:20px;color:var(--g4)">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px">⚠ Simulation Error</div>
+        <div style="font-size:11px;font-family:var(--mono);line-height:1.7">${err.message}</div>
+        <div style="margin-top:12px;font-size:11px;color:var(--tx2)">
+          Make sure the Python backend is running:<br>
+          <code style="color:var(--g1);font-family:var(--mono)">python app.py</code><br><br>
+          Then open <code style="color:var(--g1);font-family:var(--mono)">http://localhost:5000</code>
+        </div>
+      </div>`;
+  });
+}
+
+//  RENDER RESULTS
+function renderR(sc, res, p, logs) {
+  Object.values(charts).forEach(c => { try { c.destroy(); } catch(e) {} });
+  charts = {};
+  
+  const panel = document.getElementById('rpanel');
+  panel.style.display = 'flex';
+  panel.innerHTML = '';
+
+  // Header
+  const hdr = el('div', 'rh');
+  hdr.innerHTML = `<div style="display:flex;align-items:center;gap:9px">
+    <span class="rt">Simulation Results</span>
+    <span class="rpill" style="background:${sc.col}22;color:${sc.col}">${sc.id} — ${sc.nm}</span>
+  </div>
+  <span class="rmeta">${res.reps} reps · ${p.dur}min · λ=${p.lambda}/hr</span>`;
+  panel.appendChild(hdr);
+
+  // Metrics grid
+  const mg = el('div', 'mgrid');
+  const mx = [
+    {l:'Total Orders', v: res.totalOrders, s: `~${Math.round(res.totalOrders * res.meanRate)} delivered`},
+    {l:'Success Rate', v: (res.meanRate * 100).toFixed(1) + '%', s: `${res.reps}-rep mean`, c: res.meanRate > 0.7 ? 'var(--g1)' : res.meanRate > 0.35 ? 'var(--g3)' : 'var(--g4)'},
+    {l:'Mean Cost', v: 'KES ' + res.meanCost.toFixed(0), s: `±${res.sdCost.toFixed(0)} SD`},
+    {l:'Resilience Score', v: res.resScore.toFixed(3), s: 'vs S1 baseline', c: res.resScore > 2 ? 'var(--g1)' : res.resScore < 1 ? 'var(--g4)' : 'var(--g3)'},
+    {l:'Mean Delivery Time', v: res.meanTime.toFixed(1) + ' min', s: `±${res.sdTime.toFixed(1)} SD`},
+    {l:'Matatu Routes', v: res.matTotal, s: sc.mode === 'hybrid' ? `of ~${Math.round(res.totalOrders * res.meanRate)} delivered` : 'N/A'},
+    {l:'Orders Rerouted', v: res.rerTotal, s: sc.dis ? 'mid-transit disruption' : 'no disruption'},
+    {l:'Failed Deliveries', v: res.totalOrders - Math.round(res.totalOrders * res.meanRate), s: `${((1 - res.meanRate) * 100).toFixed(1)}% failure rate`, c: 'var(--g4)'},
+  ];
+  mx.forEach(m => {
+    const c = el('div', 'mc');
+    c.innerHTML = `<div class="ml">${m.l}</div><div class="mv"${m.c ? ` style="color:${m.c}"` : ''}>${m.v}</div><div class="ms">${m.s}</div>`;
+    mg.appendChild(c);
+  });
+  panel.appendChild(mg);
+
+  // Timeline for disrupted scenarios
+  if (sc.dis) {
+    const tlc = el('div', 'cc');
+    const dur = p.dur, dt = p.dt, dend = Math.min(dt + 90, dur);
+    const pc = v => ((v / dur) * 100).toFixed(1) + '%';
+    tlc.innerHTML = `<div class="ct">Simulation Timeline — Disruption Window</div>
+      <div class="tl">
+        <div class="tls" style="left:0;width:${pc(dt)};background:#00c89655">Normal operations</div>
+        <div class="tls" style="left:${pc(dt)};width:${pc(dend - dt)};background:#ff5f7ecc">⚡ Disruption (${(p.rf * 100).toFixed(0)}% edges removed)</div>
+        <div class="tls" style="left:${pc(dend)};width:${pc(dur - dend)};background:#00c89655">Recovery</div>
+        <div class="tlt" style="left:${pc(dt)}">t=${dt}</div>
+        <div class="tlt" style="left:${pc(dend)}">t=${dend}</div>
+      </div>`;
+    panel.appendChild(tlc);
+  }
+
+  // Charts row 1
+  const cg1 = el('div', 'cgrid');
+  const ca = el('div', 'cc');
+  ca.innerHTML = `<div class="ct">Delivery Outcome Breakdown</div><div class="bchart" id="obs"></div>`;
+  const cb = el('div', 'cc');
+  cb.innerHTML = `<div class="ct">Cost Distribution (KES) — successful deliveries</div><div style="position:relative;height:165px"><canvas id="ch-cost"></canvas></div>`;
+  cg1.appendChild(ca);
+  cg1.appendChild(cb);
+  panel.appendChild(cg1);
+
+  // Charts row 2
+  const cg2 = el('div', 'cgrid');
+  const cc2 = el('div', 'cc');
+  cc2.innerHTML = `<div class="ct">Delivery Time Distribution (min)</div><div style="position:relative;height:165px"><canvas id="ch-time"></canvas></div>`;
+  const cd = el('div', 'cc');
+  cd.innerHTML = `<div class="ct">Per-Replication Success Rate</div><div style="position:relative;height:165px"><canvas id="ch-rep"></canvas></div>`;
+  cg2.appendChild(cc2);
+  cg2.appendChild(cd);
+  panel.appendChild(cg2);
+
+  // Scatter plot
+  const cg3 = el('div', 'cgrid');
+  const csc = el('div', 'cc');
+  csc.style.gridColumn = 'span 2';
+  csc.innerHTML = `<div class="ct">Cost vs. Delivery Time Scatter (sample — delivered orders only)</div><div style="position:relative;height:195px"><canvas id="ch-scatter"></canvas></div>`;
+  cg3.appendChild(csc);
+  panel.appendChild(cg3);
+
+  // Log box
+  const lc = el('div', 'logbox');
+  lc.innerHTML = `<div class="loghdr">Simulation Log</div>`;
+  (logs || []).forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'll ' + (l.t === 'i' ? 'i' : l.t === 'w' ? 'w' : l.t === 'ok' ? 'ok' : 'e');
+    d.textContent = l.m;
+    lc.appendChild(d);
+  });
+  panel.appendChild(lc);
+
+  // Render charts after DOM update
+  setTimeout(() => {
+    const dp = (res.meanRate * 100);
+    const mp = res.matTotal > 0 ? (res.matTotal / Math.max(1, Math.round(res.totalOrders * res.meanRate)) * 100) : 0;
+    const cp = Math.max(0, dp - mp);
+    const fp = 100 - dp;
+    
+    document.getElementById('obs').innerHTML = [
+      {l: 'Delivered', p: dp.toFixed(1), c: sc.col},
+      {l: 'Courier path', p: cp.toFixed(1), c: 'var(--g2)'},
+      {l: 'Matatu path', p: mp.toFixed(1), c: 'var(--g1)'},
+      {l: 'Failed', p: fp.toFixed(1), c: 'var(--g4)'},
+    ].map(b => `<div class="br">
+      <span class="blbl">${b.l}</span>
+      <div class="btrk"><div class="bfill" style="width:${b.p}%;background:${b.c}">${+b.p > 9 ? b.p + '%' : ''}</div></div>
+      <span class="bend">${b.p}%</span></div>`).join('');
+
+    const tc = '#637b99', gc = 'rgba(255,255,255,.05)';
+    const delOrders = res.allDel || [];
+    const costs = delOrders.map(r => r.cost).filter(c => c > 0);
+    const times = delOrders.map(r => r.time).filter(t => t > 0);
+    
+    if (costs.length) {
+      const cbHist = hist(costs, 12);
+      charts.cost = new Chart(document.getElementById('ch-cost'), {
+        type: 'bar',
+        data: { labels: cbHist.labels, datasets: [{ data: cbHist.counts, backgroundColor: sc.col + '88', borderColor: sc.col, borderWidth: 1 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+          scales: { x: { ticks: { color: tc, font: { size: 8 } }, grid: { color: gc } }, y: { ticks: { color: tc, font: { size: 8 } }, grid: { color: gc } } } }
+      });
+    }
+
+    if (times.length) {
+      const tbHist = hist(times, 12);
+      charts.time = new Chart(document.getElementById('ch-time'), {
+        type: 'bar',
+        data: { labels: tbHist.labels, datasets: [{ data: tbHist.counts, backgroundColor: '#3d9bff88', borderColor: '#3d9bff', borderWidth: 1 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+          scales: { x: { ticks: { color: tc, font: { size: 8 } }, grid: { color: gc } }, y: { ticks: { color: tc, font: { size: 8 } }, grid: { color: gc } } } }
+      });
+    }
+
+    if (res.perRun && res.perRun.length) {
+      charts.rep = new Chart(document.getElementById('ch-rep'), {
+        type: 'line',
+        data: { labels: res.perRun.map((_, i) => 'R' + (i + 1)), datasets: [{ data: res.perRun.map(r => +(r * 100).toFixed(1)), borderColor: sc.col, backgroundColor: sc.col + '22', tension: .4, fill: true, borderWidth: 2, pointRadius: 3, pointBackgroundColor: sc.col }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc, font: { size: 8 } }, grid: { color: gc } }, y: { min: 0, max: 110, ticks: { color: tc, font: { size: 8 }, callback: v => v + '%' }, grid: { color: gc } } } }
+      });
+    }
+
+    const samp = delOrders.length > 250 ? smpl(delOrders, 250) : delOrders;
+    const crs = samp.filter(r => r.type !== 'hybrid');
+    const hyb = samp.filter(r => r.type === 'hybrid');
+    
+    charts.sc = new Chart(document.getElementById('ch-scatter'), {
+      type: 'scatter',
+      data: { datasets: [
+        { label: 'Courier route', data: crs.map(r => ({ x: +r.time.toFixed(1), y: +r.cost.toFixed(0) })), backgroundColor: '#3d9bff88', borderColor: '#3d9bff', pointRadius: 4 },
+        { label: 'Matatu/Hybrid route', data: hyb.map(r => ({ x: +r.time.toFixed(1), y: +r.cost.toFixed(0) })), backgroundColor: '#00c89688', borderColor: '#00c896', pointRadius: 4, pointStyle: 'triangle' },
+      ] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'top', labels: { color: tc, font: { size: 10 }, boxWidth: 10, padding: 10 } } }, scales: { x: { title: { display: true, text: 'Delivery time (min)', color: tc, font: { size: 10 } }, ticks: { color: tc, font: { size: 8 } }, grid: { color: gc } }, y: { title: { display: true, text: 'Cost (KES)', color: tc, font: { size: 10 } }, ticks: { color: tc, font: { size: 8 } }, grid: { color: gc } } } }
+    });
+  }, 50);
+}
+
+//  UTILITY FUNCTIONS
+function hist(vals, bins) {
+  if (!vals.length) return { labels: [], counts: [] };
+  const mn = Math.min(...vals), mx = Math.max(...vals), bw = (mx - mn) / bins || 1;
+  const counts = Array(bins).fill(0);
+  vals.forEach(v => { let b = Math.floor((v - mn) / bw); if (b >= bins) b = bins - 1; counts[b]++; });
+  return { labels: Array.from({ length: bins }, (_, i) => Math.round(mn + i * bw) + ''), counts };
+}
+
+function smpl(arr, n) {
+  const o = [], s = arr.length / n;
+  for (let i = 0; i < n; i++) o.push(arr[Math.floor(i * s)]);
+  return o;
+}
+
+function el(tag, cls) { const e = document.createElement(tag); e.className = cls; return e; }
+
+//  HISTORY FUNCTIONS
+let historyRuns = [];
+
+function refreshHistory() {
+  fetch('/runs')
+    .then(r => r.json())
+    .then(data => {
+      historyRuns = Array.isArray(data) ? data : (data.runs || []);
+      renderHistory(historyRuns);
+    })
+    .catch(err => {
+      console.error('Failed to load history:', err);
+      const list = document.getElementById('runs-list');
+      if (list) list.innerHTML = `<div style="color:var(--g4);font-size:12px;padding:20px">Could not load history: ${err.message}</div>`;
+    });
+}
+
+function renderHistory(runs) {
+  const empty = document.getElementById('hist-empty');
+  const list = document.getElementById('runs-list');
+  
+  if (!runs || runs.length === 0) {
+    if (empty) empty.style.display = 'flex';
+    if (list) list.innerHTML = '';
+    return;
+  }
+  
+  if (empty) empty.style.display = 'none';
+  list.innerHTML = '';
+  runs.forEach(run => list.appendChild(buildRunCard(run)));
+}
+
+function buildRunCard(run) {
+  const col = run.scenario_id === 'S1' ? '#3d9bff' : run.scenario_id === 'S2' ? '#00c896' : run.scenario_id === 'S3' ? '#ffb347' : '#ff5f7e';
+  const rate = ((run.mean_rate || run.success_rate || 0) * 100).toFixed(1);
+  const rateVal = parseFloat(rate) / 100;
+  const rateColor = rateVal > 0.7 ? 'var(--g1)' : rateVal > 0.35 ? 'var(--g3)' : 'var(--g4)';
+  const resScore = run.res_score || 1;
+  const resColor = resScore > 2 ? 'var(--g1)' : resScore < 1 ? 'var(--g4)' : 'var(--g3)';
+  
+  const card = document.createElement('div');
+  card.className = 'run-card';
+  card.innerHTML = `
+    <div class="run-card-hdr">
+      <span class="run-sc-pill" style="background:${col}22;color:${col}">${run.scenario_id} — ${run.scenario_name}</span>
+      <span class="run-ts">${(run.timestamp || run.created_at || '').slice(0, 19).replace('T', ' ')}</span>
+      <div class="run-card-actions">
+        <button class="run-act" onclick="deleteRun('${run.run_uuid || run.id}')" title="Delete">✕ Delete</button>
+      </div>
+    </div>
+    <div class="run-metrics">
+      <div class="rm"><div class="rm-l">Orders</div><div class="rm-v">${run.total_orders || '—'}</div></div>
+      <div class="rm"><div class="rm-l">Success</div><div class="rm-v" style="color:${rateColor}">${rate}%</div></div>
+      <div class="rm"><div class="rm-l">Mean Cost</div><div class="rm-v">KES ${Math.round(run.mean_cost || 0)}</div></div>
+      <div class="rm"><div class="rm-l">Mean Time</div><div class="rm-v">${(run.mean_time || 0).toFixed(1)} min</div></div>
+      <div class="rm"><div class="rm-l">Resilience</div><div class="rm-v" style="color:${resColor}">${resScore.toFixed(3)}</div></div>
+      <div class="rm"><div class="rm-l">Reps</div><div class="rm-v">${run.reps || run.param_reps || '—'}</div></div>
+    </div>
+    <div class="run-params">
+      <span>λ=${run.lam || run.param_lambda || '?'}/hr</span>
+      <span>dur=${run.duration || run.param_duration || '?'}min</span>
+      <span>Run ID: <span style="color:var(--g1);font-family:var(--mono);font-size:9px">${(run.run_uuid || run.id || '').slice(0, 8)}</span></span>
+    </div>`;
+  return card;
+}
+
+function deleteRun(uuid) {
+  if (!confirm('Delete this run from history?')) return;
+  fetch(`/runs/${uuid}`, { method: 'DELETE' })
+    .then(r => r.json())
+    .then(() => {
+      historyRuns = historyRuns.filter(r => (r.run_uuid || r.id) !== uuid);
+      renderHistory(historyRuns);
+    })
+    .catch(err => alert('Delete failed: ' + err.message));
+}
+
+function clearAllRuns() {
+  if (!historyRuns.length) return;
+  if (!confirm(`Delete ALL ${historyRuns.length} runs? This cannot be undone.`)) return;
+  Promise.all(historyRuns.map(r => fetch(`/runs/${r.run_uuid || r.id}`, { method: 'DELETE' })))
+    .then(() => {
+      historyRuns = [];
+      renderHistory([]);
+    });
+}
+
+//  TAB SWITCHING
+function switchTab(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('on');
+  btn.classList.add('active');
+  if (id === 'hist') refreshHistory();
+}
+
+//  INITIALIZATION
+buildScenarioCards();
+updW();
+document.getElementById('selected-sc').innerText = 'Selected: Courier Baseline';
+refreshHistory();
+
+</script>
+</body>
+</html>
